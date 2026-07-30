@@ -1,0 +1,8 @@
+<?php
+require_once "../auth.php";requireStudent();require_once "../config/database.php";
+$uid=$_SESSION['user_id'];$stmt=$conn->prepare("SELECT * FROM documents WHERE user_id=? ORDER BY uploaded_at DESC");$stmt->bind_param("i",$uid);$stmt->execute();$result=$stmt->get_result();
+?>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Documents</title><link rel="stylesheet" href="../assets/css/style.css"></head>
+<body><div class="layout"><?php include "sidebar.php"; ?><main class="main-content"><header class="topbar"><h1>OJT Documents</h1><a class="btn btn-primary" href="upload_document.php">+ Upload Document</a></header><section class="content-card"><div class="table-container"><table><thead><tr><th>File</th><th>Type</th><th>Size</th><th>Uploaded</th><th>Action</th></tr></thead><tbody>
+<?php while($row=$result->fetch_assoc()):?><tr><td><?=htmlspecialchars($row['original_name'])?></td><td><?=htmlspecialchars($row['file_type'])?></td><td><?=number_format($row['file_size']/1024,2)?> KB</td><td><?=htmlspecialchars($row['uploaded_at'])?></td><td><a class="btn btn-small" href="download_document.php?id=<?=$row['id']?>">Download</a> <a class="btn btn-danger btn-small" onclick="return confirm('Delete this document?')" href="delete_document.php?id=<?=$row['id']?>">Delete</a></td></tr><?php endwhile;?>
+</tbody></table></div></section></main></div></body></html>

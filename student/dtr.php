@@ -1,0 +1,9 @@
+<?php
+require_once "../auth.php"; requireStudent(); require_once "../config/database.php";
+$id=$_SESSION['user_id'];
+$stmt=$conn->prepare("SELECT * FROM dtr_records WHERE user_id=? ORDER BY record_date DESC");$stmt->bind_param("i",$id);$stmt->execute();$result=$stmt->get_result();
+?>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>DTR</title><link rel="stylesheet" href="../assets/css/style.css"></head>
+<body><div class="layout"><?php include "sidebar.php"; ?><main class="main-content"><header class="topbar"><div><h1>Daily Time Record</h1><p class="muted">Automatic total OJT hours</p></div><a class="btn btn-primary" href="add_dtr.php">+ Add DTR</a></header><section class="content-card"><div class="table-container"><table><thead><tr><th>Date</th><th>Time In</th><th>Time Out</th><th>Break</th><th>Total Hours</th><th>Remarks</th><th>Action</th></tr></thead><tbody>
+<?php while($row=$result->fetch_assoc()):?><tr><td><?=htmlspecialchars($row['record_date'])?></td><td><?=date("h:i A",strtotime($row['time_in']))?></td><td><?=date("h:i A",strtotime($row['time_out']))?></td><td><?=number_format($row['break_hours'],2)?></td><td><strong><?=number_format($row['total_hours'],2)?></strong></td><td><?=htmlspecialchars($row['remarks'])?></td><td><a class="btn btn-small" href="edit_dtr.php?id=<?=$row['id']?>">Edit</a> <a class="btn btn-danger btn-small" onclick="return confirm('Delete this DTR?')" href="delete_dtr.php?id=<?=$row['id']?>">Delete</a></td></tr><?php endwhile;?>
+</tbody></table></div></section></main></div></body></html>

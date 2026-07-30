@@ -1,0 +1,8 @@
+<?php
+require_once "../auth.php"; requireStudent(); require_once "../config/database.php";
+$uid=$_SESSION['user_id'];$stmt=$conn->prepare("SELECT * FROM journals WHERE user_id=? ORDER BY journal_date DESC");$stmt->bind_param("i",$uid);$stmt->execute();$result=$stmt->get_result();
+?>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>OJT Journal</title><link rel="stylesheet" href="../assets/css/style.css"></head>
+<body><div class="layout"><?php include "sidebar.php"; ?><main class="main-content"><header class="topbar"><div><h1>OJT Journal</h1><p class="muted">Daily and weekly reflections</p></div><a class="btn btn-primary" href="add_journal.php">+ Add Journal</a></header><section class="content-card">
+<?php while($row=$result->fetch_assoc()):?><article class="journal-entry"><h2><?=htmlspecialchars($row['title'])?></h2><p class="muted"><?=htmlspecialchars($row['journal_date'])?> · <?=htmlspecialchars($row['journal_type'])?></p><h4>Activities</h4><p><?=nl2br(htmlspecialchars($row['activities']))?></p><h4>Skills Learned</h4><p><?=nl2br(htmlspecialchars($row['skills_learned']))?></p><h4>Challenges</h4><p><?=nl2br(htmlspecialchars($row['challenges']))?></p><h4>Reflection</h4><p><?=nl2br(htmlspecialchars($row['reflection']))?></p><a class="btn btn-small" href="edit_journal.php?id=<?=$row['id']?>">Edit</a> <a class="btn btn-danger btn-small" onclick="return confirm('Delete this journal?')" href="delete_journal.php?id=<?=$row['id']?>">Delete</a></article><?php endwhile;?>
+</section></main></div></body></html>

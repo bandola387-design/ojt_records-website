@@ -1,0 +1,9 @@
+<?php
+require_once "../auth.php";requireStudent();require_once "../config/database.php";
+$uid=$_SESSION['user_id'];$stmt=$conn->prepare("SELECT * FROM evaluations WHERE user_id=? ORDER BY evaluation_date DESC LIMIT 1");$stmt->bind_param("i",$uid);$stmt->execute();$evaluation=$stmt->get_result()->fetch_assoc();
+?>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Evaluation</title><link rel="stylesheet" href="../assets/css/style.css"></head>
+<body><div class="layout"><?php include "sidebar.php"; ?><main class="main-content"><header class="topbar"><h1>Supervisor Evaluation</h1></header><section class="content-card">
+<?php if($evaluation):?><div class="info-grid"><div><strong>Supervisor</strong><p><?=htmlspecialchars($evaluation['supervisor_name'])?></p></div><div><strong>Date</strong><p><?=htmlspecialchars($evaluation['evaluation_date'])?></p></div><div><strong>Attendance</strong><p><?=$evaluation['attendance']?> / 5</p></div><div><strong>Punctuality</strong><p><?=$evaluation['punctuality']?> / 5</p></div><div><strong>Work Quality</strong><p><?=$evaluation['work_quality']?> / 5</p></div><div><strong>Communication</strong><p><?=$evaluation['communication']?> / 5</p></div><div><strong>Teamwork</strong><p><?=$evaluation['teamwork']?> / 5</p></div><div><strong>Professionalism</strong><p><?=$evaluation['professionalism']?> / 5</p></div><div><strong>Overall Rating</strong><p><?=number_format($evaluation['overall_rating'],2)?> / 5</p></div></div><hr><h3>Comments</h3><p><?=nl2br(htmlspecialchars($evaluation['comments']))?></p>
+<?php else:?><div class="alert">No supervisor evaluation has been submitted yet.</div><?php endif;?>
+</section></main></div></body></html>

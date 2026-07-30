@@ -1,0 +1,7 @@
+<?php
+require_once "../auth.php";requireStudent();require_once "../config/database.php";
+$uid=$_SESSION['user_id'];$stmt=$conn->prepare("SELECT required_hours FROM users WHERE id=?");$stmt->bind_param("i",$uid);$stmt->execute();$required=(float)$stmt->get_result()->fetch_assoc()['required_hours'];
+$stmt=$conn->prepare("SELECT COALESCE(SUM(total_hours),0) total FROM dtr_records WHERE user_id=?");$stmt->bind_param("i",$uid);$stmt->execute();$completed=(float)$stmt->get_result()->fetch_assoc()['total'];$remaining=max(0,$required-$completed);$percent=$required?min(100,$completed/$required*100):0;$status=$percent>=100?'Completed':($percent>0?'In Progress':'Not Started');
+?>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>OJT Progress</title><link rel="stylesheet" href="../assets/css/style.css"></head>
+<body><div class="layout"><?php include "sidebar.php"; ?><main class="main-content"><header class="topbar"><h1>OJT Progress Monitoring</h1></header><section class="content-card"><h2><?=htmlspecialchars($status)?></h2><div class="progress large"><div style="width:<?=$percent?>%"></div></div><div class="info-grid"><div><strong>Completed Hours</strong><p><?=number_format($completed,2)?></p></div><div><strong>Required Hours</strong><p><?=number_format($required,2)?></p></div><div><strong>Remaining Hours</strong><p><?=number_format($remaining,2)?></p></div><div><strong>Progress</strong><p><?=number_format($percent,1)?>%</p></div></div></section></main></div></body></html>
